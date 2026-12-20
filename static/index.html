@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Skin Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">SkinAI</span>
+      </div>
+      <p class="tagline">AI-powered skin analysis &amp; personalised skincare guidance</p>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Upload Section ───────────────────────────────── -->
+    <section id="upload-section" class="container">
+      <div class="upload-card">
+        <h2 class="section-title">Analyze Your Skin</h2>
+        <p class="section-subtitle">
+          Upload a clear, front-facing photo in good lighting for the most accurate analysis.
+        </p>
+
+        <!-- Drop Zone -->
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+             aria-label="Click or drag and drop an image to upload">
+          <div class="drop-zone-content" id="drop-zone-prompt">
+            <div class="upload-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                   stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-zone-text"><strong>Click to upload</strong> or drag &amp; drop</p>
+            <p class="drop-zone-hint">JPEG, PNG, WebP — max 10 MB</p>
+          </div>
+          <!-- Preview -->
+          <div id="preview-wrapper" class="preview-wrapper hidden">
+            <img id="preview-img" src="" alt="Uploaded face preview" />
+            <button id="remove-btn" class="remove-btn" title="Remove image">✕</button>
+          </div>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp"
+                 class="sr-only" aria-hidden="true" />
+        </div>
+
+        <!-- Tips -->
+        <ul class="photo-tips">
+          <li>📸 Face the camera directly with neutral expression</li>
+          <li>💡 Use natural or soft artificial light — avoid harsh shadows</li>
+          <li>🚿 Clean, makeup-free face gives the most precise results</li>
+        </ul>
+
+        <!-- Analyze Button -->
+        <button id="analyze-btn" class="btn btn-primary" disabled>
+          <span id="btn-text">Analyze My Skin</span>
+          <span id="btn-spinner" class="btn-spinner hidden"></span>
+        </button>
+
+        <!-- Error message -->
+        <div id="error-banner" class="error-banner hidden" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- ── Loading overlay ───────────────────────────────── -->
+    <div id="loading-overlay" class="loading-overlay hidden" aria-live="polite">
+      <div class="loading-box">
+        <div class="loader-ring"></div>
+        <p class="loading-title">Analyzing your skin</p>
+        <p id="loading-step" class="loading-step">Scanning image…</p>
+      </div>
+    </div>
+
+    <!-- ── Results Section ───────────────────────────────── -->
+    <section id="results-section" class="container hidden">
+
+      <!-- Top bar -->
+      <div class="results-header">
+        <h2 class="results-title">Your Skin Report</h2>
+        <button id="new-analysis-btn" class="btn btn-secondary">
+          ↩ New Analysis
+        </button>
+      </div>
+
+      <!-- 1. Overview -->
+      <div class="report-card" id="card-overview">
+        <div class="card-header">
+          <span class="card-icon">🔬</span>
+          <h3>Skin Overview</h3>
+        </div>
+        <p id="skin-overview-text" class="overview-text"></p>
+      </div>
+
+      <!-- 2. Health Score + Metrics Row -->
+      <div class="two-col">
+
+        <!-- Score -->
+        <div class="report-card score-card">
+          <div class="card-header">
+            <span class="card-icon">📊</span>
+            <h3>Skin Health Score</h3>
+          </div>
+          <div class="score-display">
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                <circle class="ring-fill" id="score-ring-fill" cx="60" cy="60" r="50"
+                        stroke-dasharray="314.16"
+                        stroke-dashoffset="314.16"
+                        transform="rotate(-90 60 60)"/>
+              </svg>
+              <div class="score-number-wrap">
+                <span id="score-number" class="score-number">0</span>
+                <span class="score-denom">/100</span>
+              </div>
+            </div>
+            <p id="score-explanation" class="score-explanation"></p>
+          </div>
+        </div>
+
+        <!-- Skin Metrics -->
+        <div class="report-card">
+          <div class="card-header">
+            <span class="card-icon">🧬</span>
+            <h3>Skin Metrics</h3>
+          </div>
+          <div id="metrics-grid" class="metrics-grid"></div>
+        </div>
+
+      </div>
+
+      <!-- 3. Good + Improve Row -->
+      <div class="two-col">
+
+        <div class="report-card good-card">
+          <div class="card-header">
+            <span class="card-icon">✅</span>
+            <h3>What's Looking Good</h3>
+          </div>
+          <ul id="positives-list" class="check-list check-good"></ul>
+        </div>
+
+        <div class="report-card improve-card">
+          <div class="card-header">
+            <span class="card-icon">⚠️</span>
+            <h3>Areas to Improve</h3>
+          </div>
+          <ul id="improvements-list" class="check-list check-warn"></ul>
+        </div>
+
+      </div>
+
+      <!-- 4. Skincare Routine -->
+      <div class="report-card" id="card-routine">
+        <div class="card-header">
+          <span class="card-icon">🌿</span>
+          <h3>Your Personalised Skincare Routine</h3>
+        </div>
+        <div class="routine-grid">
+
+          <div class="routine-col">
+            <h4 class="routine-title morning-title">☀️ Morning Routine</h4>
+            <ol id="morning-routine-list" class="routine-steps"></ol>
+          </div>
+
+          <div class="routine-divider"></div>
+
+          <div class="routine-col">
+            <h4 class="routine-title night-title">🌙 Night Routine</h4>
+            <ol id="night-routine-list" class="routine-steps"></ol>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 5. Recommended Products -->
+      <div class="report-card" id="card-products">
+        <div class="card-header">
+          <span class="card-icon">🧴</span>
+          <h3>Recommended Products</h3>
+        </div>
+        <p class="card-note">Based on your skin profile. Always patch-test new products.</p>
+        <div id="products-grid" class="products-grid"></div>
+      </div>
+
+      <!-- 6. Healthy Skin Tips -->
+      <div class="report-card" id="card-tips">
+        <div class="card-header">
+          <span class="card-icon">💡</span>
+          <h3>Healthy Skin Tips</h3>
+        </div>
+        <ul id="tips-list" class="tips-list"></ul>
+      </div>
+
+      <!-- 7. Dermatologist Note -->
+      <div class="report-card derm-card" id="card-derm">
+        <div class="card-header">
+          <span class="card-icon">🩺</span>
+          <h3>Dermatologist Note</h3>
+        </div>
+        <p id="derm-note-text"></p>
+      </div>
+
+      <!-- 8. Disclaimer -->
+      <div class="disclaimer-box">
+        <strong>Important Disclaimer</strong>
+        <p id="disclaimer-text"></p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>SkinAI — AI-assisted insights, not a substitute for professional dermatological advice.</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

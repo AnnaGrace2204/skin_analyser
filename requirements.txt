@@ -1,0 +1,11 @@
+fastapi==0.110.0
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+python-dotenv==1.0.1
+Pillow==10.2.0
+aiofiles==23.2.1
+
+# AI Providers — install at least one
+google-generativeai==0.5.4     # for Gemini (default)
+openai==1.14.3                  # for GPT-4 Vision (optional)
+anthropic==0.20.0               # for Claude Vision (optional)
